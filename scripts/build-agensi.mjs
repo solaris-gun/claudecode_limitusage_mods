@@ -22,6 +22,7 @@ const MOD_FILES = [
   'hooks/bars.ts',
   'hooks/usage-api.ts',
   'types/index.d.ts',
+  'LICENSE',
 ]
 
 const files = Object.fromEntries(MOD_FILES.map(f => [f, readFileSync(join(root, f), 'utf8')]))

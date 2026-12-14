@@ -90,3 +90,7 @@ This removes `skills/limit-bars/` from the Claude Code config folder, and only i
 - **Every bar shows `--%`**: Claude Code is using an API key, or no model response has arrived yet. Send one message and check again.
 - **Fable stays at `--%`**: run `/limit-bars raw` and check the response. Set `showFable` to `never` to hide it.
 - **The bars do not appear**: run `claude plugin list` and check that `limit-bars@skills-dir` shows as loaded, then restart Claude Code.
+
+## License
+
+MIT License. Copyright (c) 2026 solaris-gun. The installer writes the full license text to `skills/limit-bars/LICENSE` along with the mod.

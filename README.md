@@ -123,3 +123,7 @@ claude plugin test .       # tests/*.test.ts の実行
 - `hooks/usage-api.ts` — 使用量 API の応答から Fable の使用率を探す
 - `types/index.d.ts` — MOD が保持する値の型
 - `tests/limit-bars.test.ts` — テスト
+
+## ライセンス
+
+[MIT License](LICENSE)
