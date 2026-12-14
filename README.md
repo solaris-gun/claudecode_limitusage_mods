@@ -94,6 +94,19 @@ claude plugin update limit-bars@claudecode-limitusage-mods
 
 更新後は Claude Code を再起動してください。
 
+## Agensi 向けスキルパッケージ
+
+[Agensi](https://www.agensi.io/) に出品するためのスキルパッケージの元ファイルは `agensi/limit-bars/` にあります。Agensi の出品物は外部サイトへのリンクを載せられないため、MOD の実行に必要なファイル一式をインストール用スクリプトに埋め込んでいます。
+
+- `agensi/limit-bars/SKILL.md` — エージェント向けの説明（要件、インストール、表示内容、通信先、設定、アンインストール）。GitHub へのリンクは載せない
+- `agensi/limit-bars/scripts/install.mjs` — インストール用スクリプトのひな形。MOD を `~/.claude/skills/limit-bars/` に書き出し、Claude Code は `limit-bars@skills-dir` として読み込む
+
+```bash
+node scripts/build-agensi.mjs   # dist/agensi/ と dist/limit-bars-agensi.zip を作る
+```
+
+MOD を更新したときは、`agensi/limit-bars/SKILL.md` の `version` を `plugin.json` と合わせてから作り直してください（ずれているとビルドが止まります）。
+
 ## 開発
 
 ```
@@ -110,3 +123,7 @@ claude plugin test .       # tests/*.test.ts の実行
 - `hooks/usage-api.ts` — 使用量 API の応答から Fable の使用率を探す
 - `types/index.d.ts` — MOD が保持する値の型
 - `tests/limit-bars.test.ts` — テスト
+
+## ライセンス
+
+[MIT License](LICENSE)
