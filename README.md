@@ -94,6 +94,16 @@ claude plugin update limit-bars@claudecode-limitusage-mods
 
 更新後は Claude Code を再起動してください。
 
+## Agensi 向けスキルパッケージ
+
+[Agensi](https://www.agensi.io/) に出品するためのスキルパッケージ（SKILL.md を zip のルートに置いたもの）の元ファイルは `agensi/limit-bars/SKILL.md` です。この SKILL.md には MOD のコードは含めず、エージェントがこのリポジトリから MOD をインストール・設定・アンインストールする手順と、利用者側の要件を書いています。
+
+```bash
+scripts/build-agensi-zip.sh   # dist/limit-bars-agensi.zip を作る
+```
+
+MOD を更新したときは、`agensi/limit-bars/SKILL.md` の `version` と説明も合わせて更新してください。
+
 ## 開発
 
 ```
