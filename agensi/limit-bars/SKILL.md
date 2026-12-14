@@ -19,32 +19,29 @@ limit-bars is a Claude Code mod (a plugin with a hooks module). Once installed, 
 5h ▄▄▄▄▄▁▁▁  61%  W ▄▄▁▁▁▁▁▁  24%  F ▄▄▄▁▁▁▁▁  34%  Opus 5.5 · high
 ```
 
-This skill does not contain the mod's code. It tells the agent how to install the mod from its public GitHub repository, how to configure it, and how to remove it. Source: https://github.com/solaris-gun/claudecode_limitusage_mods
+The mod's full source is bundled in `scripts/install.mjs`. Running that script writes the mod into the user's Claude Code skills folder, where Claude Code loads it as the plugin `limit-bars@skills-dir`.
 
 ## Requirements (on the user's own machine)
 
-- **Claude Code CLI** with plugin support (`claude plugin --help` must list `install`). The mod runs inside Claude Code; no separate Node.js or TypeScript install is needed.
+- **Claude Code** with plugin support. The mod runs inside Claude Code's own mod runtime.
+- **Node.js 18 or later** to run the installer script once. The mod itself does not need Node.js after it is installed.
 - **Logged in with a Claude subscription** (Pro, Max, Team or Enterprise). With an API key, the bars stay at `--%`.
-- **Network access to github.com** at install and update time, to fetch the plugin from the repository above.
-- Permission to write the user's Claude Code settings (`~/.claude/`). Installing changes those settings, so ask the user before running the install command.
+- Write access to the Claude Code config folder (`~/.claude`, or `$CLAUDE_CONFIG_DIR` if set). The installer writes only to `skills/limit-bars/` inside it.
 
 ## Install
 
-Ask the user first, then run in a terminal (not inside a Claude Code prompt):
+1. Ask the user before installing, because it changes their Claude Code setup.
+2. Check that limit-bars is not already installed from another source: run `claude plugin list` and look for an entry named `limit-bars`. If one exists that is not `limit-bars@skills-dir`, tell the user and stop, because two copies would draw the bars twice.
+3. Run the bundled installer:
 
-```bash
-claude plugin install limit-bars --marketplace solaris-gun/claudecode_limitusage_mods
-```
+   ```bash
+   node scripts/install.mjs
+   ```
 
-This adds the marketplace `claudecode-limitusage-mods` in user settings (if not added yet) and installs `limit-bars` at user scope. To install for one project only, add `--scope project`.
+   Add `--dry-run` first to list the files it would write without changing anything.
+4. Tell the user to run `/reload-plugins` in Claude Code, or start a new session. The bars appear above the prompt.
 
-Inside an interactive Claude Code session the user can instead type:
-
-```
-/plugin install limit-bars --marketplace solaris-gun/claudecode_limitusage_mods
-```
-
-Answer `y` to "Add marketplace?", then press Enter to accept the defaults. The bars appear once "Installed limit-bars. Plugin is now active." is shown. If they do not appear, restart Claude Code.
+Running the installer again updates the files in place.
 
 ## What it shows
 
@@ -56,13 +53,18 @@ Answer `y` to "Add marketplace?", then press Enter to accept the defaults. The b
 
 ## Network calls (disclosed)
 
+- The installer makes no network calls.
 - 5-hour and Weekly values come from Claude Code itself (the same values as the status line). No network call is made for them.
-- Fable usage is read from `https://api.anthropic.com/api/oauth/usage`, the endpoint Claude Code's `/usage` uses. Claude Code attaches its own login to the request; the mod never sees the credential. It asks at startup, on `/limit-bars`, and when usage changes, at most once every 2 minutes. This endpoint is undocumented and may change.
+- Fable usage is read from Anthropic's usage endpoint, `api.anthropic.com/api/oauth/usage`, the same one Claude Code's `/usage` uses. Claude Code attaches its own login to the request; the mod never sees the credential. It asks at startup, on `/limit-bars`, and when usage changes, at most once every 2 minutes. This endpoint is undocumented and may change.
 - To turn this off, set `fetchUsage` to `false` (see below). The 5-hour and Weekly bars keep working.
 
 ## Configure
 
-Options can be changed with `/config` inside Claude Code, or at install time with `--config key=value`:
+Inside Claude Code: `/plugin configure limit-bars@skills-dir`. From a terminal, pipe a JSON object of string values:
+
+```bash
+echo '{"barStyle":"line","showModel":"false"}' | claude plugin configure limit-bars@skills-dir --values-stdin
+```
 
 | Option | Default | Values |
 | --- | --- | --- |
@@ -72,35 +74,19 @@ Options can be changed with `/config` inside Claude Code, or at install time wit
 | `layout` | `auto` | `auto`, `inline`, `stacked` |
 | `fableWindow` | `fable` | Text that identifies the Fable window |
 | `showFable` | `auto` | `auto`, `always`, `never` |
-| `fetchUsage` | `true` | `false` stops the usage API lookup |
+| `fetchUsage` | `true` | `false` stops the usage endpoint lookup |
 | `showModel` | `true` | `false` hides the model and effort |
-
-Example:
-
-```bash
-claude plugin install limit-bars --marketplace solaris-gun/claudecode_limitusage_mods --config barStyle=line --config showModel=false
-```
-
-## Update
-
-```bash
-claude plugin marketplace update claudecode-limitusage-mods
-claude plugin update limit-bars@claudecode-limitusage-mods
-```
-
-Restart Claude Code after updating.
 
 ## Uninstall
 
 ```bash
-claude plugin uninstall limit-bars@claudecode-limitusage-mods
-claude plugin marketplace remove claudecode-limitusage-mods
+node scripts/install.mjs --uninstall
 ```
 
-The second line removes the marketplace entry and is optional. Restart Claude Code; the bars are gone.
+This removes `skills/limit-bars/` from the Claude Code config folder, and only if that folder holds limit-bars. Deleting that folder by hand does the same. To turn it off without removing it: `claude plugin disable limit-bars@skills-dir`. Then run `/reload-plugins` or restart Claude Code.
 
 ## Troubleshooting
 
 - **Every bar shows `--%`**: Claude Code is using an API key, or no model response has arrived yet. Send one message and check again.
 - **Fable stays at `--%`**: run `/limit-bars raw` and check the response. Set `showFable` to `never` to hide it.
-- **`claude plugin` is not a command**: update Claude Code to a version with plugin support.
+- **The bars do not appear**: run `claude plugin list` and check that `limit-bars@skills-dir` shows as loaded, then restart Claude Code.
